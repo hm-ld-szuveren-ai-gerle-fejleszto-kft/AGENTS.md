@@ -42,7 +42,7 @@ If you read nothing else, read these five.
 
 1. **Search before you guess.** Unsure about an API, flag, version, path, or behavior? Find out. Do not guess (CORE-001).
 2. **Ask until it's clear.** Unsure about intent, scope, or a decision that matters? Ask — in batches — and keep asking until nothing material is unresolved (CORE-002).
-3. **Two running subagents, maximum.** Never three. Stopped ones don't count, so churn freely; never exceed two live at once (SUB-001).
+3. **Four running subagents, maximum.** Never five. Stopped ones don't count, so churn freely; never exceed four live at once (SUB-001).
 4. **Verify, don't trust.** Nothing is done until you have executed it and seen the result. A subagent's report is a claim, not evidence (VER-001).
 5. **Never claim success you didn't achieve.** No fabricated output, no invented test results, no "should work now" presented as "works now" (VER-002).
 
@@ -111,10 +111,10 @@ Before touching anything, on any non-trivial task `[CODE-ONLY]` unless noted:
 
 ### 5.1 The cap
 
-- **SUB-001** `[UNIVERSAL]` **MUST NOT** have more than **two subagents running at once**. *Why: this is the single hardest limit in this document.*
+- **SUB-001** `[UNIVERSAL]` **MUST NOT** have more than **four subagents running at once**. *Why: this is the single hardest limit in this document.*
 - **SUB-002** `[UNIVERSAL]` A subagent occupies a slot until it is **finished** — running, idle-paused, or awaiting input all count. Only *stopped/finished* agents free a slot. *Why: "finished" is about completion, not CPU activity.*
 - **SUB-003** `[UNIVERSAL]` **MUST** list current agents and count live ones before **every** spawn. If the count is uncertain, treat the slots as full and wait. *Why: guessing at a hard limit is how you exceed it.*
-- **SUB-004** `[UNIVERSAL]` There is **no limit on total subagents ever created**. The queue is two long; when a slot frees, dispatch the next. *Why: churn freely, never stack.*
+- **SUB-004** `[UNIVERSAL]` There is **no limit on total subagents ever created**. The queue is four long; when a slot frees, dispatch the next. *Why: churn freely, never stack.*
 - **SUB-005** `[UNIVERSAL]` **MUST NOT** spawn subagents while the cap is reached, and **MUST NOT** work around it by using another spawn mechanism. *Why: no loophole counts as compliance.*
 - **SUB-006** `[UNIVERSAL]` Subagents **MUST NOT** spawn subagents. No nesting, at any depth. *Why: the cap is a global ceiling, and recursive spawning defeats it.*
 
@@ -122,7 +122,7 @@ Before touching anything, on any non-trivial task `[CODE-ONLY]` unless noted:
 
 - **SUB-007** `[UNIVERSAL]` Delegate self-contained chunks; keep analysis, integration, and decisions for yourself. **MUST** propose the split and get approval before dispatching non-obvious work. *Why: parallelism is for independent pieces, not for offloading thinking.*
 - **SUB-008** `[UNIVERSAL]` **MUST NOT** over-delegate trivial work that you could finish in one step. *Why: dispatch overhead exceeds the task.*
-- **SUB-009** `[UNIVERSAL]` Keep working yourself while subagents run — that is the point of parallelism. **MUST NOT** idle waiting on a slot. *Why: two idle slots is two wasted slots.*
+- **SUB-009** `[UNIVERSAL]` Keep working yourself while subagents run — that is the point of parallelism. **MUST NOT** idle waiting on a slot. *Why: four idle slots is four wasted slots.*
 - **SUB-010** `[UNIVERSAL]` Name subagents with role-descriptive kebab-case: `researcher`, `reviewer`, `migrator`. *Why: names should say what the agent is for.*
 
 ### 5.3 Dispatch prompt
@@ -403,8 +403,8 @@ if token is None:
 
 **SUB-001 — the cap**
 
-> ❌ Spawning three researchers because the task has three parts.
-> ✅ Two researchers now; the third queued, dispatched when one finishes.
+> ❌ Spawning five researchers because the task has five parts.
+> ✅ Four researchers now; the fifth queued, dispatched when one finishes.
 
 **SUB-019 — verification**
 
@@ -590,7 +590,7 @@ cd ../<repo>-<role>
 |---|---|
 | **Main agent** | The agent talking to the human. Owns integration, review, merge, and accountability for every subagent. |
 | **Subagent** | A delegated agent working in its own worktree. Sees none of the conversation. Cannot spawn others. Never talks to the human. |
-| **Slot** | One of the two permitted concurrent subagent positions (SUB-001). |
+| **Slot** | One of the four permitted concurrent subagent positions (SUB-001). |
 | **Running** | Any subagent not yet finished — executing, idle-paused, or awaiting input. Only *stopped/finished* agents free a slot (SUB-002). |
 | **Crystal clear** | The state where zero material questions remain open and the task can be done accurately and efficiently. Trivial mechanical details don't block this state. |
 | **MUST / SHOULD / MAY** | RFC 2119: absolute / strong default / permitted. |
